@@ -2,14 +2,26 @@
 # frozen_string_literal: true
 
 require "bundler/setup"
+require "faraday"
 require "faraday/chrono"
+require "logger"
 
-# You can add fixtures and/or initialization code here to make experimenting
-# with your gem easier. You can also use a different console, if you like.
+# Pre-configure for quick experimenting
+FaradayChrono.configure do |c|
+  logger = Logger.new($stdout)
+  logger.formatter = proc { |_sev, _time, _progname, msg| "#{msg}\n" }
+  c.logger = logger
+  c.tag = "bin/console"
+end
 
-# (If you use this, don't forget to add pry to your Gemfile!)
-# require "pry"
-# Pry.start
+# Ready-to-use connection: CONN.get("/get"), CONN.post("/post", "{}")
+CONN = Faraday.new(url: "https://httpbin.org") do |f|
+  f.use :chrono
+end
+
+puts "FaradayChrono console"
+puts "  Try: CONN.get(\"/get\")"
+puts "  Or:  Faraday.new(url: \"...\") { |f| f.use :chrono, tag: \"custom\" }"
 
 require "irb"
 IRB.start(__FILE__)
